@@ -5,7 +5,7 @@ define('WPMU_PLUGIN_DIR', __DIR__.'/fixture/mu-plugins'); define('WP_PLUGIN_DIR'
 @mkdir(WPMU_PLUGIN_DIR,0777,true); @mkdir(WP_PLUGIN_DIR,0777,true);
 $GLOBALS['opts']=array('lnkta_guard_privileged_baseline'=>array('1'=>array('administrator'))); $GLOBALS['opts']['lnkta_guard_alert_email']='admin@example.invalid'; $GLOBALS['logged']=false; $GLOBALS['mails']=array(); $GLOBALS['transients']=array();
 function add_filter(...$a){} function add_action(...$a){} function register_activation_hook(...$a){} function register_deactivation_hook(...$a){}
-function is_user_logged_in(){return $GLOBALS['logged'];} function current_user_can(...$a){return true;}
+function is_multisite(){return false;} function is_user_logged_in(){return $GLOBALS['logged'];} function current_user_can(...$a){return true;}
 function get_option($k,$d=false){return $GLOBALS['opts'][$k]??$d;} function update_option($k,$v,...$a){$GLOBALS['opts'][$k]=$v;return true;}
 function delete_option($k){unset($GLOBALS['opts'][$k]);} function add_option($k,$v,...$a){if(isset($GLOBALS['opts'][$k]))return false;$GLOBALS['opts'][$k]=$v;return true;}
 function sanitize_email($s){return filter_var($s,FILTER_SANITIZE_EMAIL);} function sanitize_key($s){return preg_replace('/[^a-z0-9_-]/','',strtolower($s));} function sanitize_text_field($s){return strip_tags((string)$s);}
