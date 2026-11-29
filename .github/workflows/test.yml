@@ -17,4 +17,5 @@ jobs:
           php guard-tests/test-guard.php
           php guard-tests/test-sessions.php
           php guard-tests/test-updater.php
+          php guard-tests/test-login.php
           python3 tools/build-release.py
