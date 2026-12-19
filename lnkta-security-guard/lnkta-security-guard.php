@@ -2,7 +2,7 @@
 /**
  * Plugin Name: LNKTA Security Guard
  * Description: Local login throttling, executable upload restrictions and security event dashboard. Supplement to server security, not a malware remover.
- * Version: 1.5.7
+ * Version: 1.6.0
  * Requires PHP: 7.4
  * Requires at least: 6.0
  * Update URI: https://updates.lnkta.invalid/lnkta-security-guard/
@@ -78,7 +78,7 @@ final class LNKTA_Security_Guard {
     public static function cleanup() { global $wpdb; $wpdb->query($wpdb->prepare('DELETE FROM '.self::table().' WHERE expires<%d', time())); }
     public static function page() {
         if (!current_user_can('manage_options')) { return; }
-        echo '<div class="wrap"><h1>LNKTA Security Guard</h1><p>10 failed password sign-ins per server-observed IP per fixed 15-minute window. Boundary bursts are possible. No permanent bans; existing sessions and REST application passwords are not blocked. No 2FA or malware scanner is included.</p><p><strong>Proxy requirement:</strong> confirm your hosting provider sets REMOTE_ADDR to the verified visitor IP. If it contains a shared proxy IP, do not use this throttle until the host fixes real-IP handling.</p><p>Executable upload restrictions cover the standard WordPress upload and sideload APIs only. They cannot stop arbitrary filesystem writes or direct execution of planted PHP files.</p>';
+        echo '<div class="wrap"><h1>LNKTA Security Guard</h1><p>10 failed password sign-ins per server-observed IP per fixed 15-minute window. Boundary bursts are possible. No permanent bans; existing sessions and REST application passwords are not blocked. Optional two-factor authentication is available under Tools. No malware scanner is included.</p><p><strong>Proxy requirement:</strong> confirm your hosting provider sets REMOTE_ADDR to the verified visitor IP. If it contains a shared proxy IP, do not use this throttle until the host fixes real-IP handling.</p><p>Executable upload restrictions cover the standard WordPress upload and sideload APIs only. They cannot stop arbitrary filesystem writes or direct execution of planted PHP files.</p>';
         echo '<h2>Account events (latest 100)</h2><p>Informational only; account creation and role changes are recorded, not prevented. This database log is not tamper-proof and concurrent events may overwrite each other. Review regularly and use external audit logging for incident response.</p><table class="widefat"><thead><tr><th>UTC</th><th>Event</th><th>Subject user ID</th><th>Actor user ID (0 = unauthenticated/system)</th></tr></thead><tbody>';
         foreach ((array)get_option('lnkta_guard_events', array()) as $e) {
             echo '<tr><td>'.esc_html($e['time']).'</td><td>'.esc_html($e['event']).'</td><td>'.esc_html((string)$e['subject']).'</td><td>'.esc_html((string)$e['actor']).'</td></tr>';
@@ -105,3 +105,5 @@ require_once __DIR__ . '/updater.php';
 
 
 require_once __DIR__ . '/login.php';
+
+require_once __DIR__ . '/two-factor.php';
