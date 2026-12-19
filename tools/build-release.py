@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Validate version consistency and produce an installation ZIP, without secrets."""
-import re,zipfile,json,sys
+import re,zipfile,json,sys,runpy
 from pathlib import Path
 root=Path(__file__).resolve().parents[1];plugin=root/'lnkta-security-guard';dist=root/'dist';dist.mkdir(exist_ok=True)
 source=(plugin/'lnkta-security-guard.php').read_text()
@@ -14,5 +14,7 @@ with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
  for p in sorted(plugin.rglob('*')):
   if p.is_file() and '__pycache__' not in p.parts and p.suffix in ['.php','.md','.py']:
    z.write(p,p.relative_to(root).as_posix())
+ include_engine=runpy.run_path(str(root/'tools/vendor-two-factor.py'))['include_engine']
+ include_engine(z)
 (dist/'version.txt').write_text(version+'\n')
 print(json.dumps({'version':version,'zip':str(archive)}))

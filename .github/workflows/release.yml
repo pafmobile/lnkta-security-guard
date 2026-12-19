@@ -35,6 +35,7 @@ jobs:
           php guard-tests/test-sessions.php
           php guard-tests/test-updater.php
           php guard-tests/test-login.php
+          php guard-tests/test-two-factor.php
       - name: Build installation package
         run: python3 tools/build-release.py
       - name: Install release signing dependency

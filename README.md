@@ -2,7 +2,7 @@
 
 WordPress security hardening, file-change monitoring, readable threat alerts, browser headers, administrator session controls and verified GitHub updates.
 
-Current source version: **1.5.7**. This repository contains only plugin source, documentation, tests and release tooling. No website credentials, malware samples or signing secrets belong here.
+Current source version: **1.6.0**. This repository contains only plugin source, documentation, tests and release tooling. No website credentials, malware samples or signing secrets belong here.
 
 ## What the release workflow does
 
@@ -86,3 +86,14 @@ The starter CSP is not a full script/XSS policy; it deliberately leaves script/s
 Tools → LNKTA Login Address can opt a single-site installation into /door. Existing sites are not silently switched by updates. WordPress core still processes authentication, logout, registration and password reset; generated core login URLs preserve their query strings and reset tokens. Anonymous wp-admin and direct wp-login.php requests return a non-revealing 404. Authenticated dashboard URLs remain wp-admin. Public admin-ajax.php and admin-post.php handlers retain their native authorization. REST APIs and application passwords are not renamed or disabled.
 
 Requires pretty permalinks and no public page at /door. Exclude /door and all its query strings from website/CDN page caching. Custom/Social login integrations need separate compatibility tests. There are no core file, .htaccess, Nginx or rewrite-rule edits. Recovery: `define('LNKTA_GUARD_DISABLE_DOOR', true);` in wp-config.php or `wp option update lnkta_guard_door_enabled 0`. Other Guard protection remains active. This changes the entry URL, not WordPress authentication security.
+
+
+## Version 1.6.0 — opt-in authenticator (development candidate)
+
+Requires WordPress 7.0+, PHP sodium, HTTPS, and the complete built package. The build downloads WordPress Two Factor 0.17.0 from its official GitHub release, verifies the published SHA-256, preserves its license and assets (including local QR generation), and applies checked source adaptations for encrypted TOTP secrets and single-use code handling. There is no runtime download. See the upstream GPL license in the package.
+
+Before enabling, back up the website and keep SSH/SFTP access. Generate a dedicated key locally with `php -r 'echo base64_encode(random_bytes(32)), PHP_EOL;'` and define `LNKTA_GUARD_2FA_KEY` to that value in wp-config.php. Do not commit the key or share it. Preserve it securely in hosting backups; rotating WordPress salts does not rotate it. Do not enable alongside standalone Two Factor or migrate its existing TOTP records without review.
+
+Tools → LNKTA Two-Factor Authentication enables the engine. Users → Profile enrols an authenticator and generates recovery codes. Verify a separate login before requiring any roles; the enforcement UI checks existing selected-role accounts for enrolled TOTP. New unenrolled required-role accounts need assisted enrolment. Existing sessions are not automatically revoked. Emergency bypass: `define('LNKTA_GUARD_DISABLE_2FA', true);` in wp-config.php; remove after recovery. Keep existing application passwords restricted and review their scope. No trusted-device bypass.
+
+Release blockers: test in a real WordPress 7 installation: /door and native login, wrong code, replay and simultaneous requests, QR setup, backup code single use, password reset without bypass, application passwords vs ordinary REST passwords, encryption/key loss, rate limiting, custom member login including AJAX/redirects, Elementor interim login and recovery switch. Do not merge this candidate before validating those flows. The unit test uses simulated WordPress/database functions and is not an integration test.
