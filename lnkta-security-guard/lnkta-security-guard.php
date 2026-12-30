@@ -2,7 +2,7 @@
 /**
  * Plugin Name: LNKTA Security Guard
  * Description: Local login throttling, executable upload restrictions and security event dashboard. Supplement to server security, not a malware remover.
- * Version: 1.5.7
+ * Version: 1.6.0
  * Requires PHP: 7.4
  * Requires at least: 6.0
  * Update URI: https://updates.lnkta.invalid/lnkta-security-guard/
@@ -25,7 +25,7 @@ final class LNKTA_Security_Guard {
         ) $charset;");
         if (!wp_next_scheduled('lnkta_guard_cleanup')) { wp_schedule_event(time()+3600, 'hourly', 'lnkta_guard_cleanup'); }
     }
-    public static function deactivate() { wp_clear_scheduled_hook('lnkta_guard_cleanup'); wp_clear_scheduled_hook('lnkta_guard_integrity'); wp_clear_scheduled_hook('lnkta_guard_integrity_continue'); }
+    public static function deactivate() { wp_clear_scheduled_hook('lnkta_guard_cleanup'); wp_clear_scheduled_hook('lnkta_guard_integrity'); wp_clear_scheduled_hook('lnkta_guard_integrity_continue'); wp_clear_scheduled_hook('lnkta_guard_spam_scan'); }
     public static function boot() {
         add_filter('authenticate', array(__CLASS__, 'authenticate'), PHP_INT_MAX, 3);
         add_action('wp_login_failed', array(__CLASS__, 'failed'), 10, 2);
@@ -105,3 +105,5 @@ require_once __DIR__ . '/updater.php';
 
 
 require_once __DIR__ . '/login.php';
+
+require_once __DIR__ . '/spam.php';

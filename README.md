@@ -2,7 +2,7 @@
 
 WordPress security hardening, file-change monitoring, readable threat alerts, browser headers, administrator session controls and verified GitHub updates.
 
-Current source version: **1.5.7**. This repository contains only plugin source, documentation, tests and release tooling. No website credentials, malware samples or signing secrets belong here.
+Current source version: **1.6.0**. This repository contains only plugin source, documentation, tests and release tooling. No website credentials, malware samples or signing secrets belong here.
 
 ## What the release workflow does
 
@@ -86,3 +86,10 @@ The starter CSP is not a full script/XSS policy; it deliberately leaves script/s
 Tools → LNKTA Login Address can opt a single-site installation into /door. Existing sites are not silently switched by updates. WordPress core still processes authentication, logout, registration and password reset; generated core login URLs preserve their query strings and reset tokens. Anonymous wp-admin and direct wp-login.php requests return a non-revealing 404. Authenticated dashboard URLs remain wp-admin. Public admin-ajax.php and admin-post.php handlers retain their native authorization. REST APIs and application passwords are not renamed or disabled.
 
 Requires pretty permalinks and no public page at /door. Exclude /door and all its query strings from website/CDN page caching. Custom/Social login integrations need separate compatibility tests. There are no core file, .htaccess, Nginx or rewrite-rule edits. Recovery: `define('LNKTA_GUARD_DISABLE_DOOR', true);` in wp-config.php or `wp option update lnkta_guard_door_enabled 0`. Other Guard protection remains active. This changes the entry URL, not WordPress authentication security.
+
+
+## Version 1.6.0: hidden SEO-spam detection
+
+Tools → LNKTA Spam Check inspects the public homepage twice daily, the known injector file and its saved manual HTML. Reports show location, hidden-link counts, domains and sanitized examples without query strings. The bounded HTML parser combines hiding/off-screen placement with multiple external domains and optional spam-topic signals; normal menus, accessibility links and visible editorial links are not flagged just for being hidden or external. Source inspection recognizes the link-injector family by actual PHP class/literal structure and far-off-screen templates, including copies found by the existing plugin/MU/theme integrity scanner. Folder names alone do not prove an infection.
+
+No visitor-response buffering, JavaScript execution, automatic removal or plugin deactivation is added. One anonymous same-site homepage request per check: 12-second timeout, no redirects, 2 MiB response limit; HTML node/link/report bounds apply. No external stylesheets or linked sites are fetched. JavaScript-generated content, complex CSS, cloaking and pages other than the homepage can be missed. Failures and partial coverage remain explicit. Reports and alerts are deduplicated and share the existing daily email cap (default two). DOM is required for HTML inspection; PHP source detection still works independently.
