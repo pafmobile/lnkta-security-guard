@@ -269,3 +269,7 @@ LNKTA_Guard_Hardening::ensure_monitoring();check($GLOBALS['schedule_calls']===1,
 unset($GLOBALS['scheduled']['lnkta_guard_integrity']);LNKTA_Guard_Hardening::ensure_monitoring();check($GLOBALS['schedule_calls']===2,'missing schedule restored after reactivation');
 check(get_option('lnkta_guard_privileged_baseline')===$roles,'automatic monitoring never approves privileged accounts');
 echo "Monitoring startup tests passed.\n";
+
+$before=count($GLOBALS['mails']);$GLOBALS['wpdb']=new EmailQuotaDatabase();$GLOBALS['email_test_day']='2027-01-01';update_option('lnkta_guard_email_daily_limit',2);
+LNKTA_Guard_Hardening::notice('Hidden SEO spam needs review',array('bounded regression example'));
+check(count($GLOBALS['mails'])===$before+1,'SEO spam alerts allowed by shared capped mailer');
