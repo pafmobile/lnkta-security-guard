@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) { exit; }
 final class LNKTA_Guard_Hardening {
-    const VERSION = '1.5.7';
+    const VERSION = '1.6.0';
     public static function maintenance() { return defined('LNKTA_GUARD_MAINTENANCE') && LNKTA_GUARD_MAINTENANCE === true; }
     public static function boot() {
         add_filter('rest_pre_dispatch', array(__CLASS__, 'rest'), 999, 3);
@@ -152,7 +152,7 @@ final class LNKTA_Guard_Hardening {
     public static function notice($subject,$details,$scan_signature=null) {
         $original_subject=$subject;
         // Account security changes are eligible too; all categories share the daily cap.
-        $email_allowed=in_array($subject,array('User account created','User account removed','Account permissions or identity changed','Blocked privileged role assignment','Privileged role approved in maintenance mode','Suspicious files need review','Website files have changed','Blocked connector activation entry','Blocked connector WordPress scheduled event','Connector persistence requires host cleanup'),true);
+        $email_allowed=in_array($subject,array('Hidden SEO spam needs review','User account created','User account removed','Account permissions or identity changed','Blocked privileged role assignment','Privileged role approved in maintenance mode','Suspicious files need review','Website files have changed','Blocked connector activation entry','Blocked connector WordPress scheduled event','Connector persistence requires host cleanup'),true);
         $messages=array(
             'User account created'=>array('A new account was created','The plugin recorded a new website account. This alone does not mean it is unauthorized.','Recorded the event. This notification does not mean the account was blocked.','Check the account if you did not expect a new registration.'),
             'Privileged role approved in maintenance mode'=>array('An account received extra website permissions','An account was given elevated permissions while maintenance mode was enabled.','Allowed the change because maintenance mode was enabled.','Confirm that you authorized it and turn maintenance mode off when finished.'),
@@ -329,6 +329,7 @@ final class LNKTA_Guard_Hardening {
                 if($size<=1048576 && preg_match('/\.(?:php[0-9]*|phtml|pht|phar)$/i',$rel)) {
                     $content=@file_get_contents($path);
                     if(is_string($content)) foreach(array('CSC_Watchdog','class WP_Runtime_Guard','WP_RUNTIME_GUARD:BEGIN','csc_recovery_package','csc-inject:') as $marker) if(strpos($content,$marker)!==false && strpos($rel,'plugins/lnkta-security-guard/')!==0) $state['indicators'][]='Connector persistence marker '.$marker.': '.$rel;
+                    if(class_exists('LNKTA_Guard_Spam'))$state['indicators']=array_merge($state['indicators'],LNKTA_Guard_Spam::source_findings($rel,$content));
                     if(self::permission_lock_pattern($content)) $state['indicators'][]='Permission-lock pattern from supplied db-helper sample: '.$rel;
                 }
             }
@@ -396,7 +397,7 @@ final class LNKTA_Guard_Hardening {
                 else echo '<div class="notice notice-error"><p>Baseline not accepted: no recent complete scan, incomplete coverage, or incident-associated indicators need review.</p></div>';
             }
         }
-        echo '<div class="wrap"><h1>LNKTA Integrity &amp; Hardening</h1><p>Anonymous REST user lookups and author-ID query probes are blocked. Pretty member/author pages and authenticated REST access remain available.</p><p>Dashboard plugin/theme installation and built-in PHP editing are locked. Existing updates remain permitted. New privileged role assignments are blocked unless approved through maintenance mode. Existing privileged accounts must be reviewed separately.</p><p><strong>Maintenance:</strong> set <code>define(\'LNKTA_GUARD_MAINTENANCE\', true);</code> in wp-config.php through trusted hosting access for an intentional installation or privileged role assignment; remove it immediately afterwards. PHP malware and direct database writes can bypass WordPress controls.</p>';
+        echo '<div class="wrap"><h1>LNKTA Integrity &amp; Hardening</h1><p><a href="tools.php?page=lnkta-guard-spam">Verificação de spam SEO oculto e links injetados</a></p><p>Anonymous REST user lookups and author-ID query probes are blocked. Pretty member/author pages and authenticated REST access remain available.</p><p>Dashboard plugin/theme installation and built-in PHP editing are locked. Existing updates remain permitted. New privileged role assignments are blocked unless approved through maintenance mode. Existing privileged accounts must be reviewed separately.</p><p><strong>Maintenance:</strong> set <code>define(\'LNKTA_GUARD_MAINTENANCE\', true);</code> in wp-config.php through trusted hosting access for an intentional installation or privileged role assignment; remove it immediately afterwards. PHP malware and direct database writes can bypass WordPress controls.</p>';
         echo '<p>Hourly integrity cycles use resumable batches and inspect all MU-plugin files plus plugin/theme PHP/JavaScript/HTML, executable files in uploads/cache, selected root configuration files and directory/file permissions, with resource limits. No automatic deletion or restoration. First complete scan captures an unverified observation for change detection; it stays flagged until you review and accept it. Alerts go to <strong>'.esc_html(get_option('lnkta_guard_alert_email')).'</strong>. Monitor mail delivery separately.</p>';
         echo '<form method="post">'; wp_nonce_field('lnkta_integrity');
         submit_button('Run integrity scan','secondary','scan',false);
